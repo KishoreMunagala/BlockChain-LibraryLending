@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Library Blockchain System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="/static/style.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .login-container {
+            max-width: 450px;
+            width: 100%;
+        }
+        .login-card {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .login-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+        .login-body {
+            padding: 2rem;
+        }
+        .role-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+        }
+        .role-tab {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+        }
+        .role-tab.active {
+            background: #667eea;
+            color: white;
+            border-color: #667eea;
+        }
+        .role-tab:hover {
+            border-color: #667eea;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <i class="fas fa-book fa-3x mb-3"></i>
+                <h2>Library Blockchain System</h2>
+                <p class="mb-0">Login to continue</p>
+            </div>
+            <div class="login-body">
+                <div class="role-tabs">
+                    <div class="role-tab active" data-role="user" onclick="switchRole('user')">
+                        <i class="fas fa-user"></i> User
+                    </div>
+                    <div class="role-tab" data-role="admin" onclick="switchRole('admin')">
+                        <i class="fas fa-user-shield"></i> Admin
+                    </div>
+                </div>
+                
+                <!-- Login Form -->
+                <form id="loginForm" onsubmit="handleLogin(event)" style="display: block;">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" name="username" required autocomplete="username">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control" name="password" required autocomplete="current-password">
+                        </div>
+                    </div>
+                    <input type="hidden" name="role" id="loginRole" value="user">
+                    <div id="loginError" class="alert alert-danger" style="display: none;"></div>
+                    <button type="submit" class="btn btn-primary w-100 mb-3">
+                        <i class="fas fa-sign-in-alt"></i> Login
+                    </button>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Don't have an account? 
+                            <a href="javascript:void(0)" onclick="showSignup()" class="text-primary">Sign up here</a>
+                        </small>
+                    </div>
+                </form>
+
+                <!-- Signup Form -->
+                <form id="signupForm" onsubmit="handleSignup(event)" style="display: none;">
+                    <div class="mb-3">
+                        <label class="form-label">User ID *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-id-card"></i></span>
+                            <input type="text" class="form-control" name="user_id" 
+                                   pattern="[0-9]+" 
+                                   title="User ID must contain only numbers (no letters or special characters)"
+                                   required placeholder="e.g., 12345">
+                        </div>
+                        <small class="text-muted">Must be numeric only (e.g., 12345)</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Full Name *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-user"></i></span>
+                            <input type="text" class="form-control" name="name" required>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Username *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-at"></i></span>
+                            <input type="text" class="form-control" name="username" required autocomplete="username">
+                        </div>
+                        <small class="text-muted">Choose a unique username for login</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control" name="password" required autocomplete="new-password" minlength="6">
+                        </div>
+                        <small class="text-muted">Minimum 6 characters</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirm Password *</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-lock"></i></span>
+                            <input type="password" class="form-control" name="confirm_password" required autocomplete="new-password">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-envelope"></i></span>
+                            <input type="email" class="form-control" name="email" 
+                                   pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" 
+                                   title="Please enter a valid email address">
+                        </div>
+                        <small class="text-muted">Format: user@example.com</small>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Phone</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="fas fa-phone"></i></span>
+                            <input type="tel" class="form-control" name="phone" 
+                                   pattern="[0-9]{10}" 
+                                   maxlength="10"
+                                   title="Phone number must be exactly 10 digits">
+                        </div>
+                        <small class="text-muted">Must be exactly 10 digits</small>
+                    </div>
+                    <div id="signupError" class="alert alert-danger" style="display: none;"></div>
+                    <div id="signupSuccess" class="alert alert-success" style="display: none;"></div>
+                    <button type="submit" class="btn btn-success w-100 mb-3">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </button>
+                    <div class="text-center">
+                        <small class="text-muted">
+                            Already have an account? 
+                            <a href="javascript:void(0)" onclick="showLogin()" class="text-primary">Login here</a>
+                        </small>
+                    </div>
+                </form>
+                
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // API Configuration - dynamically detect port from current URL
+        function getApiBaseUrl() {
+            const protocol = window.location.protocol; // http: or https:
+            const hostname = window.location.hostname; // localhost or IP address
+            let port = window.location.port; // Get port from URL
+            
+            // If no port is specified, use default ports
+            if (!port || port === '') {
+                port = protocol === 'https:' ? '443' : '80';
+            }
+            
+            // Construct API base URL using the same host and port as the current page
+            // For default ports (80/443), don't include port in URL
+            if ((protocol === 'http:' && port === '80') || (protocol === 'https:' && port === '443')) {
+                return `${protocol}//${hostname}`;
+            }
+            return `${protocol}//${hostname}:${port}`;
+        }
+        
+        const API_BASE_URL = getApiBaseUrl();
+        console.log('Login page API Base URL:', API_BASE_URL);
+        let currentRole = 'user';
+
+        function switchRole(role) {
+            currentRole = role;
+            document.getElementById('loginRole').value = role;
+            
+            // Update tabs
+            document.querySelectorAll('.role-tab').forEach(tab => {
+                if (tab.dataset.role === role) {
+                    tab.classList.add('active');
+                } else {
+                    tab.classList.remove('active');
+                }
+            });
+            
+            // Show/hide signup option
+            const signupLink = document.querySelector('#loginForm a[onclick="showSignup()"]');
+            if (role === 'admin') {
+                if (signupLink) signupLink.parentElement.style.display = 'none';
+            } else {
+                if (signupLink) signupLink.parentElement.style.display = 'block';
+            }
+            
+            // Show login form when switching roles
+            showLogin();
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('signupError').style.display = 'none';
+            document.getElementById('signupSuccess').style.display = 'none';
+        }
+
+        function showSignup() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+            document.getElementById('loginError').style.display = 'none';
+            document.getElementById('signupError').style.display = 'none';
+            document.getElementById('signupSuccess').style.display = 'none';
+        }
+
+        async function handleLogin(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('loginError');
+            errorDiv.style.display = 'none';
+            
+            const formData = new FormData(event.target);
+            const loginData = {
+                username: formData.get('username'),
+                password: formData.get('password'),
+                role: formData.get('role')
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/login`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    credentials: 'include',
+                    body: JSON.stringify(loginData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    // Store session info
+                    sessionStorage.setItem('logged_in', 'true');
+                    sessionStorage.setItem('username', data.username);
+                    sessionStorage.setItem('role', data.role);
+                    sessionStorage.setItem('user_id', data.user_id || '');
+                    
+                    // Redirect based on role
+                    if (data.role === 'admin') {
+                        window.location.href = '/?role=admin';
+                    } else {
+                        window.location.href = '/?role=user';
+                    }
+                } else {
+                    errorDiv.textContent = data.error || 'Login failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Error connecting to server';
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        async function handleSignup(event) {
+            event.preventDefault();
+            const errorDiv = document.getElementById('signupError');
+            const successDiv = document.getElementById('signupSuccess');
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            const formData = new FormData(event.target);
+            const userId = formData.get('user_id');
+            const password = formData.get('password');
+            const confirmPassword = formData.get('confirm_password');
+            
+            // Validate user_id: must be numeric only
+            if (userId) {
+                const userIdStr = userId.trim();
+                if (!/^[0-9]+$/.test(userIdStr)) {
+                    errorDiv.textContent = 'User ID must contain only numbers (no letters or special characters allowed)';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+            }
+            
+            // Validate passwords match
+            if (password !== confirmPassword) {
+                errorDiv.textContent = 'Passwords do not match';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Validate password length
+            if (password.length < 6) {
+                errorDiv.textContent = 'Password must be at least 6 characters';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            const signupData = {
+                user_id: formData.get('user_id'),
+                name: formData.get('name'),
+                username: formData.get('username'),
+                password: password,
+                email: formData.get('email') || null,
+                phone: formData.get('phone') || null
+            };
+            
+            try {
+                // First create the user
+                const userResponse = await fetch(`${API_BASE_URL}/api/user/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        user_id: signupData.user_id,
+                        name: signupData.name,
+                        email: signupData.email,
+                        phone: signupData.phone
+                    })
+                });
+                
+                const userData = await userResponse.json();
+                
+                if (!userResponse.ok) {
+                    errorDiv.textContent = userData.error || 'Failed to create user account';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                
+                // Then create login credentials
+                const loginResponse = await fetch(`${API_BASE_URL}/api/auth/register`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: signupData.username,
+                        password: signupData.password,
+                        user_id: signupData.user_id,
+                        role: 'user'
+                    })
+                });
+                
+                const loginData = await loginResponse.json();
+                
+                if (!loginResponse.ok) {
+                    errorDiv.textContent = loginData.error || 'Failed to create login credentials';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                
+                // Success!
+                successDiv.textContent = 'Account created successfully! Redirecting to login...';
+                successDiv.style.display = 'block';
+                
+                // Clear form
+                event.target.reset();
+                
+                // Redirect to login after 2 seconds
+                setTimeout(() => {
+                    showLogin();
+                    successDiv.style.display = 'none';
+                }, 2000);
+                
+            } catch (error) {
+                errorDiv.textContent = 'Error connecting to server: ' + error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Check if already logged in
+        window.addEventListener('DOMContentLoaded', async function() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/auth/status`, {
+                    credentials: 'include'
+                });
+                const data = await response.json();
+                
+                if (data.logged_in) {
+                    // Already logged in, redirect
+                    if (data.role === 'admin') {
+                        window.location.href = '/?role=admin';
+                    } else {
+                        window.location.href = '/?role=user';
+                    }
+                } else {
+                    // Initialize role tabs
+                    switchRole('user');
+                }
+            } catch (error) {
+                console.error('Error checking auth status:', error);
+                switchRole('user');
+            }
+        });
+    </script>
+</body>
+</html>
+

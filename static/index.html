@@ -1,0 +1,784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Library Blockchain System -  Libraries</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="/static/style.css" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar navbar-dark bg-primary">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1">
+                <i class="fas fa-book"></i> Library Blockchain System
+            </span>
+            <span class="text-white">
+                <i class="fas fa-link"></i>  Libraries Network
+            </span>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <div class="row">
+            <!-- Sidebar -->
+            <div class="col-md-3">
+                <div class="card">
+                    <div class="card-header bg-primary text-white">
+                        <i class="fas fa-bars"></i> Navigation
+                    </div>
+                    <div class="list-group list-group-flush">
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action active" data-section="dashboard">
+                            <i class="fas fa-home"></i> Dashboard
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action admin-only" data-section="users" style="display: none;">
+                            <i class="fas fa-users"></i> Users
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action" data-section="available-books">
+                            <i class="fas fa-book-open"></i> Available Books
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action user-only" data-section="borrow">
+                            <i class="fas fa-book-reader"></i> Borrow Book
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action user-only" data-section="return">
+                            <i class="fas fa-undo"></i> Return Book
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action admin-only" data-section="books" style="display: none;">
+                            <i class="fas fa-book"></i> Books & Borrowings
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action admin-only" data-section="fines" style="display: none;">
+                            <i class="fas fa-dollar-sign"></i> Fines Management
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action admin-only" data-section="blockchain" style="display: none;">
+                            <i class="fas fa-link"></i> Blockchain
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action" data-section="libraries">
+                            <i class="fas fa-building"></i> Libraries
+                        </a>
+                        <a href="javascript:void(0)" class="list-group-item list-group-item-action admin-only" data-section="admin" style="display: none;">
+                            <i class="fas fa-user-shield"></i> Admin Panel
+                        </a>
+                    </div>
+                </div>
+
+                <!-- API Status -->
+                <div class="card mt-3">
+                    <div class="card-header bg-info text-white">
+                        <i class="fas fa-server"></i> API Status
+                    </div>
+                    <div class="card-body">
+                        <div id="apiStatus">
+                            <span class="badge bg-secondary">Checking...</span>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">Base URL: <span id="apiUrl">http://localhost:5000</span></small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-md-9">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="content-section">
+                    <!-- Admin Dashboard -->
+                    <div id="adminDashboard" style="display: none;">
+                        <div class="card">
+                            <div class="card-header bg-primary text-white">
+                                <i class="fas fa-home"></i> Admin Dashboard
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-3">
+                                        <div class="stat-card bg-primary text-white">
+                                            <i class="fas fa-users fa-2x"></i>
+                                            <h3 id="totalUsers">-</h3>
+                                            <p>Total Users</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-card bg-success text-white">
+                                            <i class="fas fa-book fa-2x"></i>
+                                            <h3 id="activeBorrowings">-</h3>
+                                            <p>Active Borrowings</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-card bg-info text-white">
+                                            <i class="fas fa-link fa-2x"></i>
+                                            <h3 id="blockchainLength">-</h3>
+                                            <p>Blockchain Blocks</p>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <div class="stat-card bg-warning text-white">
+                                            <i class="fas fa-building fa-2x"></i>
+                                            <h3>4</h3>
+                                            <p>Libraries</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <hr>
+                                <h5>Recent Activity</h5>
+                                <div id="recentActivity" class="mt-3">
+                                    <p class="text-muted">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- User Dashboard -->
+                    <div id="userDashboard" style="display: none;">
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="card bg-primary text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-book-reader fa-3x mb-3"></i>
+                                        <h3 id="userBorrowedBooks">-</h3>
+                                        <p class="mb-0">My Borrowed Books</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-warning text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-dollar-sign fa-3x mb-3"></i>
+                                        <h3 id="userFines">$0.00</h3>
+                                        <p class="mb-0">Outstanding Fines</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card bg-success text-white">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-check-circle fa-3x mb-3"></i>
+                                        <h3 id="userStatus">Active</h3>
+                                        <p class="mb-0">Account Status</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card mb-4">
+                            <div class="card-header bg-info text-white">
+                                <i class="fas fa-list"></i> My Borrowed Books
+                            </div>
+                            <div class="card-body">
+                                <div id="userBorrowedBooksList">
+                                    <p class="text-muted">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header bg-secondary text-white">
+                                <i class="fas fa-history"></i> My Borrowing History
+                            </div>
+                            <div class="card-body">
+                                <div id="userBorrowingHistory">
+                                    <p class="text-muted">Loading...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Users Section -->
+                <div id="users" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-users"></i> User Management</span>
+                            <button class="btn btn-light btn-sm" onclick="showRegisterForm()">
+                                <i class="fas fa-plus"></i> Register New User
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <!-- Register User Form -->
+                            <div id="registerForm" class="mb-4" style="display: none;">
+                                <h5>Register New User</h5>
+                                <form id="registerUserForm" onsubmit="registerUser(event)">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">User ID *</label>
+                                                <input type="text" class="form-control" name="user_id" 
+                                                       pattern="[0-9]+" 
+                                                       title="User ID must contain only numbers (no letters or special characters)"
+                                                       required>
+                                                <small class="text-muted">Must be numeric only (e.g., 12345)</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Name *</label>
+                                                <input type="text" class="form-control" name="name" required>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Email</label>
+                                                <input type="email" class="form-control" name="email" 
+                                                       pattern="[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}" 
+                                                       title="Please enter a valid email address (e.g., user@example.com)">
+                                                <small class="text-muted">Format: user@example.com</small>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">Phone</label>
+                                                <input type="tel" class="form-control" name="phone" 
+                                                       pattern="[0-9]{10}" 
+                                                       maxlength="10"
+                                                       title="Phone number must be exactly 10 digits">
+                                                <small class="text-muted">Must be exactly 10 digits</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Notes</label>
+                                        <textarea class="form-control" name="notes" rows="2"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">
+                                        <i class="fas fa-save"></i> Register User
+                                    </button>
+                                    <button type="button" class="btn btn-secondary" onclick="hideRegisterForm()">
+                                        Cancel
+                                    </button>
+                                </form>
+                            </div>
+
+                            <!-- Users List -->
+                            <div class="table-responsive">
+                                <table class="table table-striped">
+                                    <thead>
+                                        <tr>
+                                            <th>User ID</th>
+                                            <th>Name</th>
+                                            <th>Email</th>
+                                            <th>Status</th>
+                                            <th>Books Borrowed</th>
+                                            <th>Fines Paid</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="usersTable">
+                                        <tr>
+                                            <td colspan="7" class="text-center">Loading users...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Available Books Section -->
+                <div id="available-books" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-book-open"></i> Available Books</span>
+                            <button class="btn btn-light btn-sm" onclick="loadAvailableBooks()">
+                                <i class="fas fa-sync"></i> Refresh
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body text-center">
+                                            <h3 id="totalAvailableBooks">-</h3>
+                                            <p class="mb-0">Available Books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h3 id="totalBooksCount">-</h3>
+                                            <p class="mb-0">Total Books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h3 id="borrowedBooksCount">-</h3>
+                                            <p class="mb-0">Currently Borrowed</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <input type="text" class="form-control" id="availableBooksSearch" 
+                                       placeholder="Search by Book ID, Title, Author, or Library..." 
+                                       onkeyup="filterAvailableBooks()">
+                            </div>
+
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>Book ID</th>
+                                            <th>Title</th>
+                                            <th>Authors</th>
+                                            <th>Rating</th>
+                                            <th>Pages</th>
+                                            <th>Library</th>
+                                            <th>Status</th>
+                                            <th>Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="availableBooksTable">
+                                        <tr>
+                                            <td colspan="8" class="text-center">Loading available books...</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Borrow Book Section -->
+                <div id="borrow" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-success text-white">
+                            <i class="fas fa-book-reader"></i> Borrow Book
+                        </div>
+                        <div class="card-body">
+                            <form id="borrowForm" onsubmit="borrowBook(event)">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">User ID *</label>
+                                            <input type="text" class="form-control" name="user_id" 
+                                                   pattern="[0-9]+" 
+                                                   title="User ID must contain only numbers (no letters or special characters)"
+                                                   required>
+                                            <small class="text-muted">Must be numeric only</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Book ID *</label>
+                                            <input type="text" class="form-control" name="book_id" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Library *</label>
+                                            <select class="form-select" name="library_id" required>
+                                                <option value="library1">Library 1 - Central Library</option>
+                                                <option value="library2">Library 2 - North Branch</option>
+                                                <option value="library3">Library 3 - South Branch</option>
+                                                <option value="library4">Library 4 - East Branch</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Node ID</label>
+                                            <input type="text" class="form-control" name="node_id" value="node1">
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-success">
+                                    <i class="fas fa-book"></i> Borrow Book
+                                </button>
+                            </form>
+                            <div id="borrowResult" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Return Book Section -->
+                <div id="return" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <i class="fas fa-undo"></i> Return Book
+                        </div>
+                        <div class="card-body">
+                            <form id="returnForm" onsubmit="returnBook(event)">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">User ID *</label>
+                                            <input type="text" class="form-control" name="user_id" 
+                                                   pattern="[0-9]+" 
+                                                   title="User ID must contain only numbers (no letters or special characters)"
+                                                   required>
+                                            <small class="text-muted">Must be numeric only</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Book ID *</label>
+                                            <input type="text" class="form-control" name="book_id" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Return to Library *</label>
+                                            <select class="form-select" name="library_id" required>
+                                                <option value="library1">Library 1 - Central Library</option>
+                                                <option value="library2">Library 2 - North Branch</option>
+                                                <option value="library3">Library 3 - South Branch</option>
+                                                <option value="library4">Library 4 - East Branch</option>
+                                            </select>
+                                            <small class="text-muted">You can return to any library (cross-library return - no fines!)</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Node ID</label>
+                                            <input type="text" class="form-control" name="node_id" value="node1">
+                                        </div>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-warning">
+                                    <i class="fas fa-undo"></i> Return Book
+                                </button>
+                            </form>
+                            <div id="returnResult" class="mt-3"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Blockchain Section -->
+                <div id="blockchain" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <i class="fas fa-link"></i> Blockchain Information
+                        </div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <button class="btn btn-primary" onclick="loadBlockchainStats()">
+                                    <i class="fas fa-sync"></i> Refresh Stats
+                                </button>
+                                <button class="btn btn-success" onclick="validateBlockchain()">
+                                    <i class="fas fa-check-circle"></i> Validate Chain
+                                </button>
+                            </div>
+                            <div id="blockchainStats"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Admin Panel Section -->
+                <div id="admin" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-danger text-white">
+                            <i class="fas fa-user-shield"></i> Admin Panel
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-3">
+                                    <div class="card bg-primary text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="adminChainLength">-</h5>
+                                            <p class="mb-0">Blockchain Blocks</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="adminPendingTx">-</h5>
+                                            <p class="mb-0">Pending Transactions</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="adminChainStatus">-</h5>
+                                            <p class="mb-0">Chain Status</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="adminNodeId">node1</h5>
+                                            <p class="mb-0">Node ID</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mb-4">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-primary text-white">
+                                            <i class="fas fa-cog"></i> Blockchain Actions
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="mb-3">
+                                                <label class="form-label">Node ID</label>
+                                                <input type="text" class="form-control" id="adminNodeIdInput" value="node1">
+                                            </div>
+                                            <div class="d-grid gap-2">
+                                                <button class="btn btn-primary" onclick="loadAdminChain()">
+                                                    <i class="fas fa-link"></i> View Full Chain
+                                                </button>
+                                                <button class="btn btn-success" onclick="validateChain()">
+                                                    <i class="fas fa-check-circle"></i> Validate Chain
+                                                </button>
+                                                <button class="btn btn-warning" onclick="loadPendingTransactions()">
+                                                    <i class="fas fa-clock"></i> View Pending Transactions
+                                                </button>
+                                                <button class="btn btn-danger" onclick="mineBlock()">
+                                                    <i class="fas fa-hammer"></i> Mine Block
+                                                </button>
+                                                <button class="btn btn-info" onclick="processFines()">
+                                                    <i class="fas fa-dollar-sign"></i> Process Fines
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-header bg-info text-white">
+                                            <i class="fas fa-chart-bar"></i> Statistics
+                                        </div>
+                                        <div class="card-body">
+                                            <button class="btn btn-info mb-3" onclick="loadAdminStats()">
+                                                <i class="fas fa-sync"></i> Refresh Stats
+                                            </button>
+                                            <div id="adminStatsContent">
+                                                <p class="text-muted">Click "Refresh Stats" to load statistics</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header bg-secondary text-white">
+                                    <i class="fas fa-list"></i> Results & Information
+                                </div>
+                                <div class="card-body">
+                                    <div id="adminResults">
+                                        <p class="text-muted">Select an action above to see results here</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Books & Borrowings Section (Admin Only) -->
+                <div id="books" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-info text-white">
+                            <i class="fas fa-book"></i> Books & Borrowings Management
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card bg-primary text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="totalBooks">-</h5>
+                                            <p class="mb-0">Total Books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-success text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="availableBooks">-</h5>
+                                            <p class="mb-0">Available Books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="borrowedBooks">-</h5>
+                                            <p class="mb-0">Currently Borrowed</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4">
+                                <div class="card-header bg-secondary text-white">
+                                    <i class="fas fa-list"></i> Active Borrowings
+                                </div>
+                                <div class="card-body">
+                                    <div id="activeBorrowingsList">
+                                        <p class="text-muted">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header bg-primary text-white">
+                                    <i class="fas fa-search"></i> Search Books
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <input type="text" class="form-control" id="bookSearchInput" placeholder="Search by Book ID, User ID, or Library...">
+                                    </div>
+                                    <div id="bookSearchResults">
+                                        <p class="text-muted">Enter search term to find books</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Fines Management Section (Admin Only) -->
+                <div id="fines" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-warning text-white">
+                            <i class="fas fa-dollar-sign"></i> Fines Management
+                        </div>
+                        <div class="card-body">
+                            <div class="row mb-4">
+                                <div class="col-md-4">
+                                    <div class="card bg-danger text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="totalFines">$0.00</h5>
+                                            <p class="mb-0">Total Outstanding Fines</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-warning text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="overdueBooks">-</h5>
+                                            <p class="mb-0">Overdue Books</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-4">
+                                    <div class="card bg-info text-white">
+                                        <div class="card-body text-center">
+                                            <h5 id="usersWithFines">-</h5>
+                                            <p class="mb-0">Users with Fines</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card mb-4">
+                                <div class="card-header bg-danger text-white">
+                                    <i class="fas fa-exclamation-triangle"></i> Overdue Books
+                                </div>
+                                <div class="card-body">
+                                    <div id="overdueBooksList">
+                                        <p class="text-muted">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="card">
+                                <div class="card-header bg-success text-white">
+                                    <i class="fas fa-list"></i> All Fines
+                                </div>
+                                <div class="card-body">
+                                    <div id="allFinesList">
+                                        <p class="text-muted">Loading...</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Libraries Section -->
+                <div id="libraries" class="content-section" style="display: none;">
+                    <div class="card">
+                        <div class="card-header bg-secondary text-white">
+                            <i class="fas fa-building"></i> Libraries Network
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-primary">
+                                        <div class="card-header bg-primary text-white">
+                                            Library 1 - Central Library
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Address:</strong> 123 Main Street</p>
+                                            <p><strong>Port:</strong> 5000</p>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-success">
+                                        <div class="card-header bg-success text-white">
+                                            Library 2 - North Branch
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Address:</strong> 456 North Avenue</p>
+                                            <p><strong>Port:</strong> 5001</p>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-info">
+                                        <div class="card-header bg-info text-white">
+                                            Library 3 - South Branch
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Address:</strong> 789 South Boulevard</p>
+                                            <p><strong>Port:</strong> 5002</p>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <div class="card border-warning">
+                                        <div class="card-header bg-warning text-white">
+                                            Library 4 - East Branch
+                                        </div>
+                                        <div class="card-body">
+                                            <p><strong>Address:</strong> 321 East Drive</p>
+                                            <p><strong>Port:</strong> 5003</p>
+                                            <span class="badge bg-success">Active</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info mt-3">
+                                <i class="fas fa-info-circle"></i> 
+                                <strong>Cross-Library Returns:</strong> Users can return books to any library in the network. 
+                                Cross-library returns have no fines, even if overdue!
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Container for Notifications -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="toast" class="toast" role="alert">
+            <div class="toast-header">
+                <strong class="me-auto">Notification</strong>
+                <button type="button" class="btn-close" data-bs-dismiss="toast"></button>
+            </div>
+            <div class="toast-body"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>
+

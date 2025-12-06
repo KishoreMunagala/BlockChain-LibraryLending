@@ -1,0 +1,15 @@
+# Library Blockchain Lending System - Python Dependencies
+# Python 3.8+ required
+
+# Web Framework
+Flask>=2.0.0
+flask-cors>=3.0.0
+
+# Ethereum Blockchain Integration
+web3>=6.0.0
+eth-account>=0.8.0
+python-dotenv>=1.0.0
+
+# Note: Standard library modules (json, os, sys, hashlib, sqlite3, datetime, etc.) 
+# are included with Python and don't need to be installed
+
